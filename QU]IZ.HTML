@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz Master Website</title>
+
+<style>
+
+/* BASIC DESIGN */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* HEADER */
+
+header {
+    text-align: center;
+    color: white;
+    padding: 35px;
+}
+
+header h1 {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 18px;
+}
+
+/* QUIZ BOX */
+
+.container {
+    background: white;
+    width: 90%;
+    max-width: 600px;
+    padding: 35px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    margin: 20px auto;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+p {
+    color: #666;
+    margin-bottom: 15px;
+}
+
+/* BUTTON */
+
+button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #4c5ecb;
+}
+
+/* QUIZ INFORMATION */
+
+.quiz-info {
+    display: flex;
+    justify-content: space-between;
+    color: #667eea;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* PROGRESS BAR */
+
+.progress {
+    background: #ddd;
+    height: 9px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+#progress-bar {
+    background: #667eea;
+    height: 9px;
+    width: 0%;
+    border-radius: 10px;
+}
+
+/* OPTIONS */
+
+.option {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 2px solid #ddd;
+    background: white;
+    color: #333;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.option:hover:not(:disabled) {
+    background: #f0f2ff;
+    border-color: #667eea;
+}
+
+.option.correct {
+    background: #d4edda;
+    border-color: green;
+}
+
+.option.wrong {
+    background: #f8d7da;
+    border-color: red;
+}
+
+.option:disabled {
+    cursor: default;
+}
+
+.hide {
+    display: none;
+}
+
+/* FOOTER */
+
+footer {
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: auto;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width: 500px) {
+    .container {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 30px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+    <h1>Quiz Master</h1>
+    <p>Test Your Knowledge!</p>
+</header>
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+    <!-- START SCREEN -->
+
+    <div id="start-screen">
+
+        <h2>Welcome to Quiz Master</h2>
+
+        <p>
+            Challenge yourself with interesting
+            questions and test your knowledge.
+        </p>
+
+        <button onclick="startQuiz()">
+            Start Quiz
+        </button>
+
+    </div>
+
+    <!-- QUIZ SCREEN -->
+
+    <div id="quiz-screen" class="hide">
+
+        <div class="quiz-info">
+
+            <span id="question-number"></span>
+
+            <span id="score">Score: 0</span>
+
+        </div>
+
+        <div class="progress">
+            <div id="progress-bar"></div>
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <button id="next-btn"
+        onclick="nextQuestion()" disabled>
+            Next Question
+        </button>
+
+    </div>
+
+    <!-- RESULT SCREEN -->
+
+    <div id="result-screen" class="hide">
+
+        <h2>Quiz Completed!</h2>
+
+        <h3 id="final-score"></h3>
+
+        <p id="result-message"></p>
+
+        <button onclick="restartQuiz()">
+            Play Again
+        </button>
+
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+    <p style="color:white;">
+        © 2026 Quiz Master | Web Designing Project
+    </p>
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+const questions = [
+
+{
+    question: "Which language is used to create web pages?",
+    options: ["Python", "HTML", "Java", "C++"],
+    answer: "HTML"
+},
+
+{
+    question: "What does CSS stand for?",
+    options: [
+        "Computer Style Sheets",
+        "Creative Style System",
+        "Cascading Style Sheets",
+        "Colorful Style Sheets"
+    ],
+    answer: "Cascading Style Sheets"
+},
+
+{
+    question: "Which language makes a website interactive?",
+    options: ["HTML", "CSS", "JavaScript", "SQL"],
+    answer: "JavaScript"
+},
+
+{
+    question: "Which tag is used for the largest heading?",
+    options: ["<h6>", "<head>", "<h1>", "<p>"],
+    answer: "<h1>"
+},
+
+{
+    question: "Which CSS property changes text color?",
+    options: ["font-size", "color", "background", "margin"],
+    answer: "color"
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selected = false;
+
+// START QUIZ
+
+function startQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("start-screen")
+    .classList.add("hide");
+
+    document.getElementById("result-screen")
+    .classList.add("hide");
+
+    document.getElementById("quiz-screen")
+    .classList.remove("hide");
+
+    showQuestion();
+
+}
+
+// DISPLAY QUESTION
+
+function showQuestion() {
+
+    selected = false;
+
+    let q = questions[currentQuestion];
+
+    document.getElementById("question-number")
+    .textContent = "Question " +
+    (currentQuestion + 1) +
+    " / " + questions.length;
+
+    document.getElementById("score")
+    .textContent = "Score: " + score;
+
+    document.getElementById("question")
+    .textContent = q.question;
+
+    document.getElementById("progress-bar")
+    .style.width =
+    (currentQuestion / questions.length * 100) + "%";
+
+    let optionsContainer =
+    document.getElementById("options");
+
+    optionsContainer.innerHTML = "";
+
+    document.getElementById("next-btn").disabled = true;
+
+    q.options.forEach(function(option) {
+
+        let button = document.createElement("button");
+
+        button.textContent = option;
+
+        button.classList.add("option");
+
+        button.onclick = function() {
+            selectAnswer(button, option);
+        };
+
+        optionsContainer.appendChild(button);
+
+    });
+
+}
+
+// CHECK ANSWER
+
+function selectAnswer(button, answer) {
+
+    if(selected) return;
+
+    selected = true;
+
+    let correctAnswer =
+    questions[currentQuestion].answer;
+
+    let allOptions =
+    document.querySelectorAll(".option");
+
+    allOptions.forEach(function(option) {
+
+        option.disabled = true;
+
+        if(option.textContent === correctAnswer) {
+            option.classList.add("correct");
+        }
+
+    });
+
+    if(answer === correctAnswer) {
+
+        score++;
+
+    } else {
+
+        button.classList.add("wrong");
+
+    }
+
+    document.getElementById("score")
+    .textContent = "Score: " + score;
+
+    document.getElementById("next-btn").disabled = false;
+
+}
+
+// NEXT QUESTION
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+// SHOW RESULT
+
+function showResult() {
+
+    document.getElementById("quiz-screen")
+    .classList.add("hide");
+
+    document.getElementById("result-screen")
+    .classList.remove("hide");
+
+    document.getElementById("progress-bar")
+    .style.width = "100%";
+
+    document.getElementById("final-score")
+    .textContent =
+    "Your Score: " + score + " / " + questions.length;
+
+    let message = "";
+
+    if(score === questions.length) {
+
+        message = "Excellent! Perfect Score!";
+
+    } else if(score >= 3) {
+
+        message = "Great Job! Keep Learning!";
+
+    } else {
+
+        message = "Good Try! Practice More!";
+
+    }
+
+    document.getElementById("result-message")
+    .textContent = message;
+
+}
+
+// RESTART QUIZ
+
+function restartQuiz() {
+
+    startQuiz();
+
+}
+
+</script>
+
+</body>
+</html>
